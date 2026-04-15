@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Patterns Quiz | IQ Tech</title>
+
+<style>
+/* (Same CSS as before, only minor tweaks for MCQs) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+header { width: 100%; background: #003366; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; border-radius: 10px 10px 0 0; margin-bottom: 10px; }
+nav { display: flex; justify-content: center; align-items: center; gap: 30px; background: #0055aa; padding: 12px; width: 100%; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+nav a { color: white; text-decoration: none; font-weight: bold; font-size: 15px; transition: 0.3s; }
+nav a:hover { color: #ffd700; }
+.page { display: flex; justify-content: center; gap: 20px; width: 100%; max-width: 1200px; align-items: flex-start; }
+.ad-side { width: 160px; background: #ddd; text-align: center; padding: 10px; font-weight: bold; border-radius: 10px; min-height: 300px; display: flex; justify-content: center; align-items: center; }
+.container { flex: 1; max-width: 900px; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); padding: 40px; transition: 0.3s ease; }
+.ad-inline { margin: 20px 0; background: #ccc; padding: 15px; text-align: center; font-weight: bold; border-radius: 8px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.setup input { padding: 14px; border-radius: 12px; border: 1px solid #ddd; font-size: 15px; transition: 0.3s; }
+.setup input:focus { outline: none; border-color: #1e3c72; box-shadow: 0 0 10px rgba(30,60,114,0.3); }
+button { padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s ease; }
+.start-btn { width: 100%; background: #1e3c72; color: white; margin-bottom: 15px; }
+.start-btn:hover { background: #2a5298; transform: translateY(-2px); }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+.nav-buttons button { background: #2a5298; color: white; flex: 1; }
+.nav-buttons button:hover { background: #1e3c72; }
+#submitAll { display: none; width: 100%; margin-top: 20px; background: #28a745; color: white; }
+#submitAll:hover { background: #1f7d36; }
+.timer { text-align: center; font-weight: bold; font-size: 18px; margin: 20px 0; color: #c0392b; }
+.question-box { background: #f8f9fb; padding: 18px; border-radius: 18px; margin-bottom: 15px; border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.question-box p { margin-bottom: 8px; font-weight: 500; }
+.feedback { margin-top: 6px; font-weight: bold; }
+.correct { color: #28a745; }
+.wrong { color: #c0392b; }
+#scoreBox { margin-top: 20px; padding: 15px; border-radius: 15px; background: #eafaf1; border-left: 6px solid #28a745; font-weight: bold; text-align: center; font-size: 18px; }
+.ad-bottom { width: 100%; background: #ccc; text-align: center; padding: 15px; font-weight: bold; border-radius: 8px; margin-top: 20px; }
+@media(max-width:900px){ .ad-side { display: none; } .setup { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+
+<header>IQ Tech  Quiz</header>
+
+<nav>
+  <a href="topics.html">Topics</a>
+  <a href="pdf.html">PDFs</a>
+  <a href="about.html">About</a>
+</nav>
+
+<div class="page">
+  <div class="ad-side">Left Ad</div>
+
+  <div class="container">
+    <div class="ad-inline">Top Banner Ad</div>
+
+    <div class="setup">
+      <input type="number" id="range" placeholder="Number of Questions (e.g. 20)">
+      <input type="number" id="timeLimit" placeholder="Time (minutes)">
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+
+    <div class="timer" id="timer"></div>
+
+    <div class="ad-inline">In-Quiz Ad</div>
+
+    <div id="quizArea"></div>
+
+    <div class="nav-buttons">
+      <button id="prevBtn" onclick="prevPage()">Previous</button>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+
+    <button id="submitAll" onclick="submitQuiz()">Submit Quiz</button>
+
+    <div id="scoreBox"></div>
+
+    <div class="ad-bottom">Bottom Banner Ad</div>
+  </div>
+
+  <div class="ad-side">Right Ad</div>
+</div>
+
+<script>
+// QUESTIONS - Now include options for MCQs
+const questionsOriginal = [
+{q:"The basic unit of life is called ____.","options":["Cell","Organ","System","Tissue"],"answer":"Cell"},
+
+{q:"A living thing consists of ____.","options":["One or more cells","Only tissues","Only organs","Only systems"],"answer":"One or more cells"},
+
+{q:"Cells can be seen using a ____.","options":["Microscope","Telescope","Magnifying glass","Camera"],"answer":"Microscope"},
+
+{q:"The microscope is used to ____.","options":["Magnify small objects","Weigh objects","Heat substances","Measure volume"],"answer":"Magnify small objects"},
+
+{q:"Which of the following is found in both plant and animal cells?","options":["Cell membrane","Cell wall","Chloroplast","Large vacuole"],"answer":"Cell membrane"},
+
+{q:"Which organelle controls all chemical activities in the cell?","options":["Nucleus","Cytoplasm","Cell membrane","Vacuole"],"answer":"Nucleus"},
+
+{q:"The cytoplasm is ____.","options":["A jelly-like substance","A rigid wall","A gas","A solid structure"],"answer":"A jelly-like substance"},
+
+{q:"The cell wall is found in ____.","options":["Plant cells only","Animal cells only","Both plant and animal cells","Bacteria only"],"answer":"Plant cells only"},
+
+{q:"The function of the cell wall is to ____.","options":["Support and protect the cell","Control activities","Store genes","Produce energy"],"answer":"Support and protect the cell"},
+
+{q:"Which organelle contains chlorophyll?","options":["Chloroplast","Nucleus","Mitochondrion","Vacuole"],"answer":"Chloroplast"},
+
+{q:"Photosynthesis takes place in the ____.","options":["Chloroplast","Nucleus","Cytoplasm","Cell membrane"],"answer":"Chloroplast"},
+
+{q:"Which organelle releases energy from food?","options":["Mitochondrion","Vacuole","Cell wall","Nucleus"],"answer":"Mitochondrion"},
+
+{q:"The vacuole mainly stores ____.","options":["Water and dissolved substances","Energy","Genes","Oxygen"],"answer":"Water and dissolved substances"},
+
+{q:"Animal cells have ____ vacuoles.","options":["Small and temporary","Large and permanent","No vacuoles","Rigid vacuoles"],"answer":"Small and temporary"},
+
+{q:"Plant cells have ____ vacuoles.","options":["Large and permanent","Small and temporary","No vacuoles","Flexible vacuoles"],"answer":"Large and permanent"},
+
+{q:"Which structure is absent in animal cells?","options":["Chloroplast","Nucleus","Cytoplasm","Cell membrane"],"answer":"Chloroplast"},
+
+{q:"Which structure gives plant cells a definite shape?","options":["Cell wall","Nucleus","Cytoplasm","Mitochondrion"],"answer":"Cell wall"},
+
+{q:"Organelles are ____.","options":["Specialized structures in cells","Whole organisms","Groups of tissues","Types of organs"],"answer":"Specialized structures in cells"},
+
+{q:"A tissue is defined as ____.","options":["Group of similar cells performing same function","Single cell","Group of organs","Body system"],"answer":"Group of similar cells performing same function"},
+
+{q:"Which tissue transports water in plants?","options":["Vascular tissue","Epidermal tissue","Muscle tissue","Nerve tissue"],"answer":"Vascular tissue"},
+
+{q:"Blood tissue mainly functions to ____.","options":["Transport oxygen and food","Produce food","Control movement","Store water"],"answer":"Transport oxygen and food"},
+
+{q:"Nerve tissue helps to ____.","options":["Transmit messages","Digest food","Store energy","Protect the body"],"answer":"Transmit messages"},
+
+{q:"An organ is ____.","options":["Group of tissues working together","Single tissue","Group of cells","Body system"],"answer":"Group of tissues working together"},
+
+{q:"Which of the following is an organ in animals?","options":["Heart","Cell","Tissue","Chloroplast"],"answer":"Heart"},
+
+{q:"An organ system is ____.","options":["Group of organs working together","Single organ","Group of cells","Single tissue"],"answer":"Group of organs working together"},
+
+{q:"Which system transports blood in the body?","options":["Circulatory system","Digestive system","Respiratory system","Nervous system"],"answer":"Circulatory system"},
+
+{q:"The respiratory system is responsible for ____.","options":["Taking in oxygen and removing carbon dioxide","Digesting food","Transporting blood","Controlling movement"],"answer":"Taking in oxygen and removing carbon dioxide"},
+
+{q:"The digestive system helps to ____.","options":["Break down and absorb food","Pump blood","Control body","Remove waste"],"answer":"Break down and absorb food"},
+
+{q:"An organism is ____.","options":["A living thing made of organ systems","A single cell only","A tissue","An organ"],"answer":"A living thing made of organ systems"},
+
+{q:"Which level of organization is the highest?","options":["Organism","Cell","Tissue","Organ"],"answer":"Organism"},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{ "q": "The water cycle is also known as ____.", "options": ["hydrological cycle","carbon cycle","nitrogen cycle","oxygen cycle"], "answer": "hydrological cycle" },
+{ "q": "The water cycle describes the movement of water between ____.", "options": ["land, air, and water bodies","only oceans","only rivers","only atmosphere"], "answer": "land, air, and water bodies" },
+{ "q": "The process by which water changes from liquid to gas is called ____.", "options": ["evaporation","condensation","precipitation","filtration"], "answer": "evaporation" },
+{ "q": "Evaporation occurs when water gains ____.", "options": ["heat energy","cold air","dust particles","pressure"], "answer": "heat energy" },
+{ "q": "The change of gas into liquid is known as ____.", "options": ["condensation","evaporation","runoff","transpiration"], "answer": "condensation" },
+{ "q": "Cooling of water vapour leads to ____.", "options": ["condensation","evaporation","melting","filtration"], "answer": "condensation" },
+{ "q": "Water falling from clouds to the earth is called ____.", "options": ["precipitation","evaporation","condensation","percolation"], "answer": "precipitation" },
+{ "q": "Rain, snow, and hail are forms of ____.", "options": ["precipitation","evaporation","condensation","transpiration"], "answer": "precipitation" },
+{ "q": "Which of the following is a liquid form of precipitation?", "options": ["rain","snow","hail","sleet"], "answer": "rain" },
+{ "q": "Which of the following is a solid form of precipitation?", "options": ["snow","dew","mist","fog"], "answer": "snow" },
+{ "q": "Dew is formed by ____.", "options": ["direct condensation on surfaces","evaporation of rivers","freezing of water","melting of snow"], "answer": "direct condensation on surfaces" },
+{ "q": "Fog is best described as ____.", "options": ["cloud near the ground","rainfall","ice crystals","water vapor"], "answer": "cloud near the ground" },
+{ "q": "Mist differs from fog because it has ____.", "options": ["higher visibility","lower temperature","more ice","no moisture"], "answer": "higher visibility" },
+{ "q": "Hail is formed from ____.", "options": ["ice balls formed in clouds","liquid water","fog droplets","warm air"], "answer": "ice balls formed in clouds" },
+{ "q": "Sleet is ____.", "options": ["frozen raindrops","liquid rain","water vapor","ice sheets"], "answer": "frozen raindrops" },
+{ "q": "Transpiration occurs in ____.", "options": ["plants","animals","rocks","clouds"], "answer": "plants" },
+{ "q": "Transpiration is the loss of water through ____.", "options": ["leaves","roots","soil","clouds"], "answer": "leaves" },
+{ "q": "Only a small amount of absorbed water in plants is used for ____.", "options": ["growth","evaporation","cooling","storage"], "answer": "growth" },
+{ "q": "Percolation refers to water movement through ____.", "options": ["soil layers","air","clouds","plants"], "answer": "soil layers" },
+{ "q": "Runoff is water that flows over the surface into ____.", "options": ["rivers and oceans","plants","clouds","rocks"], "answer": "rivers and oceans" },
+{ "q": "Groundwater originates mainly from ____.", "options": ["surface water","clouds","plants","ice"], "answer": "surface water" },
+{ "q": "The sun provides energy for the water cycle through ____.", "options": ["heat","wind","rain","soil"], "answer": "heat" },
+{ "q": "Clouds are formed when water vapour ____.", "options": ["condenses","evaporates","melts","freezes"], "answer": "condenses" },
+{ "q": "Air currents move clouds ____.", "options": ["around the earth","into the soil","into rivers","into plants"], "answer": "around the earth" },
+{ "q": "Snow can become runoff when it ____.", "options": ["melts","freezes","evaporates","condenses"], "answer": "melts" },
+{ "q": "Sublimation is when water changes directly from ____.", "options": ["solid to gas","liquid to solid","gas to liquid","liquid to gas"], "answer": "solid to gas" },
+{ "q": "Water cycle helps regulate ____.", "options": ["weather patterns","soil color","plant height","rock formation"], "answer": "weather patterns" },
+{ "q": "Water cycle ensures continuous supply of ____.", "options": ["fresh water","salt water","minerals","sand"], "answer": "fresh water" },
+{ "q": "Water carries nutrients in the ____.", "options": ["soil","air","clouds","rocks"], "answer": "soil" },
+{ "q": "The water table refers to ____.", "options": ["underground water level","surface water","cloud water","rainfall"], "answer": "underground water level" },
+{ "q": "Water cycle helps in ____.", "options": ["plant growth","rock formation","metal production","electric flow"], "answer": "plant growth" },
+{ "q": "Water cycle replaces water lost from ____.", "options": ["water bodies","plants","rocks","soil only"], "answer": "water bodies" },
+{ "q": "Water cycle increases ____ in aquatic ecosystems.", "options": ["dissolved oxygen","carbon dioxide","dust","heat"], "answer": "dissolved oxygen" },
+{ "q": "The movement of water underground is mainly due to ____.", "options": ["gravity","wind","heat","pressure only"], "answer": "gravity" },
+{ "q": "Water that soaks into the ground is called ____.", "options": ["infiltration","evaporation","precipitation","condensation"], "answer": "infiltration" },
+{ "q": "Water cycle is important because it supports ____.", "options": ["all living organisms","only plants","only animals","only humans"], "answer": "all living organisms" },
+{ "q": "Evaporation causes the environment to ____.", "options": ["cool","heat","freeze","dry completely"], "answer": "cool" },
+{ "q": "Condensation causes the environment to ____.", "options": ["warm","cool","freeze","dry"], "answer": "warm" },
+{ "q": "Only about ____ of Earth's water is freshwater.", "options": ["3%","10%","50%","70%"], "answer": "3%" },
+{ "q": "Most freshwater is stored in ____.", "options": ["glaciers and ice","rivers","lakes","clouds"], "answer": "glaciers and ice" },
+
+
+
+
+
+];
+
+let questions = [];
+let userAnswers = [];
+let results = [];
+let currentPage = 0;
+let totalQuestions = 0;
+let timerInterval;
+let quizSubmitted = false;
+const pageSize = 5;
+
+// SHUFFLE
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// START QUIZ
+function startQuiz(){
+  const count = parseInt(document.getElementById("range").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+
+  if(!count || !minutes || count > questionsOriginal.length){
+    alert("Enter valid number of questions and time.");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("scoreBox").innerHTML="";
+  document.getElementById("timer").innerText="";
+  document.getElementById("submitAll").style.display="none";
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  totalQuestions = questions.length;
+  userAnswers = Array(totalQuestions).fill("");
+  results = Array(totalQuestions).fill(null);
+  quizSubmitted = false;
+  currentPage = 0;
+
+  loadPage();
+  startTimer(minutes*60);
+}
+
+// TIMER
+function startTimer(seconds){
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+
+    document.getElementById("timer").innerText=
+      `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if(seconds <= 0){
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+    seconds--;
+  },1000);
+}
+
+// LOAD PAGE
+function loadPage(){
+  const area = document.getElementById("quizArea");
+  area.innerHTML="";
+
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,totalQuestions);
+
+  for(let i=start;i<end;i++){
+    let disabled = quizSubmitted ? "disabled" : "";
+    let optionsHtml = questions[i].options.map(opt =>
+      `<label>
+         <input type="radio" name="q${i}" value="${opt}" ${userAnswers[i]===opt?"checked":""} ${disabled} 
+           onclick="saveAnswer(${i},'${opt}')"> ${opt}
+       </label><br>`
+    ).join("");
+
+    area.innerHTML+=`
+      <div class="question-box">
+        <p><b>Q${i+1}.</b> ${questions[i].q}</p>
+        ${optionsHtml}
+        <div class="feedback ${results[i]===true?'correct':results[i]===false?'wrong':''}" id="fb${i}">
+          ${results[i]===true ? "Correct!" :
+            results[i]===false ? "Wrong! Correct: "+questions[i].answer : ""}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("prevBtn").style.display =
+    currentPage===0 ? "none":"inline-block";
+
+  document.getElementById("nextBtn").style.display =
+    end===totalQuestions ? "none":"inline-block";
+
+  checkIfAllAnswered();
+}
+
+// SAVE ANSWER
+function saveAnswer(index,value){
+  userAnswers[index] = value;
+  checkIfAllAnswered();
+}
+
+// CHECK IF ALL ANSWERED
+function checkIfAllAnswered(){
+  const allAnswered = userAnswers.every(ans => ans !== "");
+  if(!quizSubmitted){
+    document.getElementById("submitAll").style.display =
+      allAnswered ? "block" : "none";
+  }
+}
+
+// NAVIGATION
+function prevPage(){
+  if(currentPage>0){
+    currentPage--;
+    loadPage();
+  }
+}
+
+function nextPage(){
+  if((currentPage+1)*pageSize<totalQuestions){
+    currentPage++;
+    loadPage();
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  if(quizSubmitted) return;
+
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  let score=0;
+
+  for(let i=0;i<totalQuestions;i++){
+    const correct = userAnswers[i] === questions[i].answer;
+    results[i] = correct;
+    if(correct) score++;
+  }
+
+  document.getElementById("submitAll").style.display="none";
+  document.getElementById("scoreBox").innerHTML=
+    `Your Score: ${score} / ${totalQuestions}`;
+
+  loadPage();
+}
+</script>
+
+</body>
+</html>
